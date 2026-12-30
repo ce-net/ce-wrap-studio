@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "provider_id": "cap:wrap",
+  "ce_uri": "ce://wrap",
+  "kind": "developer-tools",
+  "title": "CE-Net Wrap Anything Studio",
+  "items": [
+    {
+      "id": "wrap:main",
+      "title": "CE-Net Wrap Anything Studio",
+      "summary": "CE-Net Wrap Anything Studio wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+      "ce_uri": "ce://wrap",
+      "category": "developer-tools",
+      "runtime": "static-web",
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "required_cap": "net.scale:app:wrap"
+    }
+  ]
+}

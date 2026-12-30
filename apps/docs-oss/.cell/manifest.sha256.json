@@ -1,0 +1,18 @@
+{
+  "schema": "ce.cell.manifest@1",
+  "slug": "docs-oss",
+  "ce_uri": "ce://docs-oss",
+  "algorithm": "sha256",
+  "bundle_sha256": "56ce4802963a28e6d5596b6e8d29ec6262841e6166c754b6a1f6d4549b00cfc7",
+  "files": {
+    ".cell/dna.json": "7b25bbb9d8258a2305054050789952eaf34049543ccca5815b781b1d2c361b13",
+    ".cell/market-listing.json": "cf2bcc4027ae9c9965474e1fb7bf8a4f75d8c9ce7a7fecea18077eb23dadcbd4",
+    ".cell/policy.json": "fa1c1d8097dfd5032fb3c12838a7f26fe5bfccaa4871fdf314d4d379010ba369",
+    ".well-known/ce-capability.json": "5f917c508955411ec4194c8b128673a51e43f09aa999ec137ed67219bd1d0717",
+    "api/trana/catalog": "9a526ca74f1fa6831ca0d3c378b36f9c1325651e36cb082475190f4e4261fffe",
+    "api/trana/catalog.json": "9a526ca74f1fa6831ca0d3c378b36f9c1325651e36cb082475190f4e4261fffe",
+    "index.html": "a7394f33919265b87ead0a44ee3429b010309139fbc1eab0b07f44ab7a505c07",
+    "market-listing.json": "cf2bcc4027ae9c9965474e1fb7bf8a4f75d8c9ce7a7fecea18077eb23dadcbd4"
+  },
+  "generated_at": "2026-12-30T00:16:51Z"
+}

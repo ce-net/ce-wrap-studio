@@ -1,0 +1,41 @@
+{
+  "schema": "ce.market.listing@1",
+  "service_name": "wrap",
+  "title": "CE-Net Wrap Anything Studio",
+  "description": "CE-Net Wrap Anything Studio wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+  "kind": "Capability",
+  "category": "developer-tools",
+  "seller": "org:ce-net",
+  "ce_uri": "ce://wrap",
+  "catalog_uri": "ce://wrap/api/trana/catalog",
+  "manifest_uri": "ce://wrap/.well-known/ce-capability.json",
+  "market_uri": "ce://market",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "vertical": null,
+  "trana_uri": "ce://trana",
+  "approval_uri": "ce://approve",
+  "visibility": "PublicOpenSource",
+  "price_minor": 0,
+  "currency": "USD",
+  "unit": "license",
+  "rights": [
+    "Read",
+    "Run"
+  ],
+  "required_cap": "net.scale:app:wrap",
+  "escrow_owner_sig_required": true,
+  "passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "bundle_sha256": "c85b9470cc5aac52ec2fe4ff004b0dd9bcf55b909ac374b08652a61b6587ea61",
+  "agent_publish_prompt": "Wrap and publish ce://wrap (CE-Net Wrap Anything Studio) directly to the single shared ce://market backend with CE-SCOPE-20 fail-closed verification and escrow locked to ce://approve.",
+  "publish_commands": [
+    "ce-market-plug publish wrap --seller org:ce-net --dry-run",
+    "ce-market-cli catalog-publish wrap \"CE-Net Wrap Anything Studio\" org:ce-net Capability ce://wrap --visibility PublicOpenSource"
+  ],
+  "generated_at": "2026-12-30T00:16:51Z"
+}

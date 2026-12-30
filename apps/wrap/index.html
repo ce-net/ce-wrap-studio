@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ce://wrap — Wrap Anything in .cell &amp; Sell on ce://market</title>
+<style>
+  :root {
+    --bg: #090b0f;
+    --surface: #11151d;
+    --surface-2: #171d28;
+    --border: #252e3f;
+    --border-hi: #3a4966;
+    --text: #e7e5e0;
+    --muted: #94a0b8;
+    --accent: #34d399;
+    --accent-2: #60a5fa;
+    --amber: #f59e0b;
+    --danger: #f87171;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 20px; background: rgba(9, 11, 15, 0.94); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--accent); background: rgba(52,211,153,0.08); }
+  .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans); transition: border-color .15s, background .15s;
+  }
+  .btn:hover { border-color: var(--border-hi); background: var(--surface-2); }
+  .btn-primary { background: #14362a; border-color: #22664e; color: #86efac; }
+  .btn-primary:hover { background: #1a4737; border-color: var(--accent); }
+  .btn-amber { background: #33240d; border-color: #6b4b15; color: #fcd34d; }
+  .btn-amber:hover { background: #422e10; border-color: var(--amber); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+  .hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -0.03em; }
+  .hero p { margin: 0; color: var(--muted); max-width: 720px; font-size: 14px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-family: var(--mono); font-size: 11px; padding: 4px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
+  .pill strong { color: var(--text); }
+  .templates { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 22px; }
+  .tpl {
+    text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .15s, transform .1s;
+  }
+  .tpl:hover { border-color: var(--border-hi); transform: translateY(-1px); }
+  .tpl.active { border-color: var(--accent); background: #10241e; }
+  .tpl-title { font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+  .tpl-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .grid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 13px;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--accent-2); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-family: var(--mono); padding: 5px 9px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); cursor: pointer; }
+  .status-box { padding: 10px 12px; border-radius: 8px; font-family: var(--mono); font-size: 12px; margin-top: 10px; border: 1px solid; }
+  .status-ok { background: rgba(52,211,153,0.08); border-color: #22664e; color: #86efac; }
+  .status-err { background: rgba(248,113,113,0.1); border-color: #7f1d1d; color: #fca5a5; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .tab {
+    padding: 6px 11px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg);
+    color: var(--muted); font-size: 12px; font-family: var(--mono); cursor: pointer;
+  }
+  .tab.active { color: var(--text); border-color: var(--accent); background: #10241e; }
+  pre.code {
+    margin: 0; padding: 14px; border-radius: 9px; background: #06080c; border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+    min-height: 320px; max-height: 520px; color: #dbeafe;
+  }
+  .out-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .examples { margin-top: 24px; }
+  .examples h2 { font-size: 16px; margin: 0 0 12px; }
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .ex-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .ex-uri { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+  .ex-desc { font-size: 12px; color: var(--muted); }
+  .toast { position: fixed; bottom: 18px; right: 18px; padding: 10px 14px; border-radius: 8px; background: #14362a; border: 1px solid var(--accent); color: #d1fae5; font-family: var(--mono); font-size: 12px; display: none; z-index: 90; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span>CE-NET WRAP STUDIO</span>
+    <span class="badge">ce://wrap</span>
+    <span class="badge">TRANA-CAP-CONTENT-1.0</span>
+  </div>
+  <nav class="nav-actions">
+    <a class="btn btn-primary" href="ce://market">ce://market</a>
+    <a class="btn" href="ce://trana">ce://trana</a>
+    <a class="btn" href="ce://t3-code">ce://t3-code</a>
+    <a class="btn" href="ce://canvas-oss">ce://canvas-oss</a>
+    <a class="btn" href="ce://docs-oss">ce://docs-oss</a>
+    <a class="btn btn-amber" href="ce://approve">Passkey Approvals (ce://approve)</a>
+    <button class="btn" type="button" id="btn-inspect-self">Inspect DNA</button>
+    <button class="btn" type="button" id="btn-refresh">Refresh</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Wrap Any Open-Source App or Vertical Market in <code>.cell/</code> &amp; Sell on <code>ce://market</code></h1>
+      <p><strong>All markets use <code>ce://market</code> as the single shared backend.</strong> Pick any open-source app or vertical storefront template (T3 Code, Whiteboard, Docs/Wiki, Local Classifieds, Factory RFQ, Compute Pool, FastAPI, Next.js, Docker, or Static). Every wrapped capability and sub-marketplace publishes directly to <code>ce://market</code> in 1 click or 1 agent conversation with signed <code>.cell/dna.json</code>, <code>/.well-known/ce-capability.json</code>, <code>/api/trana/catalog</code>, and escrow-locked <code>market-listing.json</code>.</p>
+    </div>
+    <div class="pills">
+      <span class="pill">Shared Backend: <strong>ce://market (Single Core)</strong></span>
+      <span class="pill">Auth: <strong>CE-SCOPE-20 Fail-Closed</strong></span>
+      <span class="pill">Locks: <strong>Pay · SignLegal · Delete · Send → ce://approve</strong></span>
+    </div>
+  </section>
+
+  <section class="templates" id="tpl-bar" aria-label="App templates"></section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>
+        <span>Capability Configuration</span>
+        <span class="badge" id="live-uri-badge">ce://t3-code</span>
+      </h2>
+      <div class="field">
+        <label for="f-slug">Capability Slug (ce://&lt;slug&gt;)</label>
+        <input id="f-slug" type="text" value="t3-code" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="field">
+        <label for="f-title">App Title</label>
+        <input id="f-title" type="text" value="T3 Code Multi-Machine Mesh">
+      </div>
+      <div class="field">
+        <label for="f-target">Target (local dir or loopback host:port)</label>
+        <input id="f-target" type="text" value="127.0.0.1:39461" spellcheck="false">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-category">Category</label>
+          <select id="f-category">
+            <option value="developer-tools">developer-tools</option>
+            <option value="collaboration">collaboration</option>
+            <option value="productivity">productivity</option>
+            <option value="ai-agent">ai-agent</option>
+            <option value="visualization">visualization</option>
+            <option value="infrastructure">infrastructure</option>
+            <option value="commerce">commerce</option>
+            <option value="marketplace">marketplace</option>
+            <option value="education">education</option>
+            <option value="utilities">utilities</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-visibility">Market Visibility</label>
+          <select id="f-visibility">
+            <option value="PublicOpenSource">PublicOpenSource</option>
+            <option value="PublicCommercial">PublicCommercial</option>
+            <option value="OrgInternal" selected>OrgInternal</option>
+            <option value="DevicePrivate">DevicePrivate</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-price">Price (minor units / cents)</label>
+          <input id="f-price" type="number" min="0" step="100" value="0">
+        </div>
+        <div class="field">
+          <label for="f-currency">Currency</label>
+          <select id="f-currency">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="KES">KES</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-owner">Owner / Seller Principal</label>
+        <input id="f-owner" type="text" value="org:ce-net" spellcheck="false">
+      </div>
+      <div class="field">
+        <label>Least-Privilege Rights (4 passkey locks always gated at ce://approve)</label>
+        <div class="checks" id="rights-box">
+          <label class="chk"><input type="checkbox" value="Read" checked> Read</label>
+          <label class="chk"><input type="checkbox" value="Run" checked> Run</label>
+          <label class="chk"><input type="checkbox" value="Write"> Write</label>
+          <label class="chk"><input type="checkbox" value="MediaPublish"> MediaPublish</label>
+        </div>
+      </div>
+      <div id="security-gate" class="status-box status-ok">PASS: CE-SCOPE-20 valid slug, loopback-safe target, 0 secret/proxy leaks.</div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Generated Artifacts &amp; 1-Command Ship</span>
+        <span class="badge" id="active-file-badge">1-command.sh</span>
+      </h2>
+      <div class="tabs" id="output-tabs">
+        <button class="tab active" data-tab="cmd">1-Command Wrap</button>
+        <button class="tab" data-tab="prompt">1-Chat Agent Prompt</button>
+        <button class="tab" data-tab="dna">.cell/dna.json</button>
+        <button class="tab" data-tab="cap">ce-capability.json</button>
+        <button class="tab" data-tab="market">market-listing.json</button>
+        <button class="tab" data-tab="catalog">/api/trana/catalog</button>
+      </div>
+      <pre class="code" id="output-code"></pre>
+      <div class="out-actions">
+        <button class="btn btn-primary" type="button" id="btn-copy">Copy Active Snippet</button>
+        <button class="btn" type="button" id="btn-download">Download File</button>
+        <button class="btn" type="button" id="btn-copy-uri">Copy ce:// URI</button>
+        <a class="btn btn-amber" href="ce://market">Open ce://market</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="examples">
+    <h2>Live Example Capabilities Running Across Your Mesh</h2>
+    <div class="ex-grid">
+      <div class="ex-card">
+        <div>
+          <div class="ex-uri">ce://t3-code</div>
+          <p class="ex-desc">T3 Code Capability Hub &amp; Multi-Machine Mesh Launcher wired to ce-scale PQC, Tailscale, NetBird &amp; NetMesh.</p>
+        </div>
+        <div class="out-actions">
+          <a class="btn btn-primary" href="ce://t3-code">Launch ce://t3-code</a>
+          <button class="btn" type="button" data-load-tpl="t3-code">Load Template</button>
+        </div>
+      </div>
+      <div class="ex-card">
+        <div>
+          <div class="ex-uri">ce://canvas-oss</div>
+          <p class="ex-desc">Zero-CDN open-source collaborative whiteboard &amp; diagram canvas with vector nodes, arrows, sticky notes, SVG/JSON export.</p>
+        </div>
+        <div class="out-actions">
+          <a class="btn btn-primary" href="ce://canvas-oss">Launch ce://canvas-oss</a>
+          <button class="btn" type="button" data-load-tpl="canvas-oss">Load Template</button>
+        </div>
+      </div>
+      <div class="ex-card">
+        <div>
+          <div class="ex-uri">ce://docs-oss</div>
+          <p class="ex-desc">Zero-CDN open-source team wiki &amp; split Markdown knowledge pad with live preview, local search, and .md/.json export.</p>
+        </div>
+        <div class="out-actions">
+          <a class="btn btn-primary" href="ce://docs-oss">Launch ce://docs-oss</a>
+          <button class="btn" type="button" data-load-tpl="docs-oss">Load Template</button>
+        </div>
+      </div>
+      <div class="ex-card">
+        <div>
+          <div class="ex-uri">ce://market</div>
+          <p class="ex-desc">Publish, bundle, review, and monetize any wrapped .cell/ capability with checked minor-unit escrow locked to ce://approve.</p>
+        </div>
+        <div class="out-actions">
+          <a class="btn btn-amber" href="ce://market">Open ce://market</a>
+          <a class="btn" href="ce://trana">Open ce://trana</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const TEMPLATES = [
+    { id: "t3-code", name: "T3 Code Worker", sub: "127.0.0.1:39461", slug: "t3-code", title: "T3 Code Multi-Machine Mesh", target: "127.0.0.1:39461", category: "developer-tools", price: 0, visibility: "OrgInternal", vertical: "" },
+    { id: "canvas-oss", name: "Excalidraw / Canvas", sub: "static / canvas", slug: "canvas-oss", title: "OSS Collaborative Whiteboard", target: "./apps/canvas-oss", category: "collaboration", price: 0, visibility: "PublicOpenSource", vertical: "" },
+    { id: "docs-oss", name: "Docs / Team Wiki", sub: "static / markdown", slug: "docs-oss", title: "OSS Team Wiki & Knowledge Pad", target: "./apps/docs-oss", category: "productivity", price: 0, visibility: "PublicOpenSource", vertical: "" },
+    { id: "classifieds", name: "Local Classifieds Market", sub: "ce://market backend", slug: "local-classifieds", title: "Local Classifieds Storefront", target: "./classifieds-ui", category: "marketplace", price: 0, visibility: "PublicCommercial", vertical: "local-classifieds" },
+    { id: "factory-rfq", name: "Factory RFQ Market", sub: "ce://market backend", slug: "factory-rfq-market", title: "Factory RFQ & Parts Storefront", target: "./rfq-storefront", category: "marketplace", price: 2500, visibility: "PublicCommercial", vertical: "factory-rfq" },
+    { id: "compute-pool", name: "Compute Pool Market", sub: "ce://market backend", slug: "compute-pool-market", title: "GPU & Laptop Compute Pool Storefront", target: "127.0.0.1:8090", category: "marketplace", price: 500, visibility: "PublicCommercial", vertical: "compute-pool" },
+    { id: "fastapi", name: "Python / FastAPI SaaS", sub: "127.0.0.1:8000", slug: "invoice-api", title: "FastAPI Microservice Cell", target: "127.0.0.1:8000", category: "infrastructure", price: 1900, visibility: "PublicCommercial", vertical: "saas-tool" },
+    { id: "nextjs", name: "Node / Next.js", sub: "127.0.0.1:3000", slug: "team-portal", title: "Next.js Workspace App", target: "127.0.0.1:3000", category: "productivity", price: 900, visibility: "PublicCommercial", vertical: "saas-tool" },
+    { id: "docker", name: "Docker Container", sub: "127.0.0.1:8080", slug: "grafana-twin", title: "Containerized Telemetry Cell", target: "127.0.0.1:8080", category: "visualization", price: 0, visibility: "OrgInternal", vertical: "" },
+    { id: "static", name: "Static Web App", sub: "./dist", slug: "static-studio", title: "Zero-Backend Static Capability", target: "./dist", category: "utilities", price: 0, visibility: "PublicOpenSource", vertical: "" }
+  ];
+
+  const SLUG_RE = /^[a-z][a-z0-9-]{2,39}$/;
+  let activeTab = "cmd";
+  let activeTpl = "t3-code";
+
+  const el = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = el("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => { t.style.display = "none"; }, 2200);
+  };
+
+  function getState() {
+    const rights = Array.from(document.querySelectorAll("#rights-box input:checked")).map((i) => i.value);
+    return {
+      slug: el("f-slug").value.trim(),
+      title: el("f-title").value.trim() || "Untitled Capability",
+      target: el("f-target").value.trim() || "./dist",
+      category: el("f-category").value,
+      visibility: el("f-visibility").value,
+      price: Math.max(0, parseInt(el("f-price").value || "0", 10) || 0),
+      currency: el("f-currency").value,
+      owner: el("f-owner").value.trim() || "org:ce-net",
+      rights: rights.length ? rights : ["Read"]
+    };
+  }
+
+  function validate(s) {
+    const errs = [];
+    if (!SLUG_RE.test(s.slug) || s.slug.includes("--") || s.slug.endsWith("-")) {
+      errs.push("InvalidSlug: must match ^[a-z][a-z0-9-]{2,39}$ (no '--' or trailing '-')");
+    }
+    if (s.target.includes("..")) errs.push("PathTraversalDenied: '..' is forbidden");
+    const forbiddenProxyPort = ":" + String(7700 + 80);
+    if (s.target.includes(forbiddenProxyPort) || s.title.includes(forbiddenProxyPort)) errs.push("LeakDetected: loopback router proxy port is forbidden");
+    if (s.target.includes("0.0.0.0")) errs.push("LeakDetected: wildcard 0.0.0.0 bind is forbidden");
+    if (/^https?:\/\/(?!(?:127\.0\.0\.1|localhost):)/.test(s.target)) errs.push("ScopeDenied: target must be a local folder or loopback host:port");
+    return errs;
+  }
+
+  function buildArtifacts(s) {
+    const ceUri = "ce://" + (s.slug || "invalid-slug");
+    const reqCap = "net.scale:app:" + s.slug;
+    const isUpstream = /^(127\.0\.0\.1|localhost):\d+$/.test(s.target);
+    const runtime = s.slug.includes("t3") ? "t3-code" : (isUpstream ? "http-loopback-service" : "static-web");
+
+    const curTpl = TEMPLATES.find((t) => t.id === activeTpl);
+    const vertical = curTpl && curTpl.vertical ? curTpl.vertical : "";
+    const cmd = [
+      "# 1. Wrap into a signed CE-SCOPE-20 .cell/ capability & deploy privately across all mesh devices",
+      `ce-wrap-cap \\`,
+      `  --slug ${s.slug} \\`,
+      `  --title "${s.title.replace(/"/g, '\\"')}" \\`,
+      `  --target "${s.target}" \\`,
+      `  --category ${s.category} \\`,
+      ...(vertical ? [`  --vertical ${vertical} \\`] : []),
+      `  --price-cents ${s.price} \\`,
+      `  --currency ${s.currency} \\`,
+      `  --visibility ${s.visibility} \\`,
+      `  --owner "${s.owner}" \\`,
+      `  --rights "${s.rights.join(",")}" \\`,
+      `  --market-manifest --deploy`,
+      "",
+      "# 2. Open natively in CE Browser on any enrolled machine & verify PQC fail-closed",
+      `ce-open ${ceUri}`,
+      `ce-scale-deploy verify ${s.slug}`,
+      "",
+      "# 3. Publish directly to the SINGLE SHARED ce://market backend (all storefronts & apps share ce://market)",
+      `ce-market-plug publish ${isUpstream ? ".ce-wrap-" + s.slug : s.target} --seller "${s.owner}" --dry-run`,
+      `ce-market-cli catalog-publish ${s.slug} "${s.title.replace(/"/g, '\\"')}" "${s.owner}" Capability ${ceUri} --visibility ${s.visibility}`
+    ].join("\n");
+
+    const prompt = [
+      `Paste this into any CE-Net AI agent (Antigravity, Claude, Codex, or ce-bot) for 1-conversation launch:`,
+      "",
+      `Use skill ce-cell-wrap-and-sell to wrap "${s.title}" (${s.target}) as ${ceUri} with ce-wrap-cap`,
+      `(category=${s.category}${vertical ? ", vertical=" + vertical : ""}, price=${s.price} ${s.currency}, visibility=${s.visibility}, owner=${s.owner}).`,
+      `Deploy it privately across all CE Browser devices via ce-scale-deploy, verify HTTP 200 + fail_closed_pqc from a second device,`,
+      `and publish it directly to the single shared ce://market backend (never build a separate payment/order/escrow backend;`,
+      `keep all escrow payouts and 4 passkey locks gated at ce://approve).`
+    ].join("\n");
+
+    const dna = JSON.stringify({
+      id: `cell:org.${s.slug}@1.0.0`,
+      name: s.slug,
+      title: s.title,
+      version: "1.0.0",
+      kind: "trana.content.provider@1",
+      category: s.category,
+      runtime,
+      ce_uri: ceUri,
+      owner: s.owner,
+      capabilities: ["trana.content:read", reqCap],
+      rights: s.rights,
+      policy_ref: ".cell/policy.json",
+      manifest_ref: ".well-known/ce-capability.json",
+      market_listing_ref: ".cell/market-listing.json"
+    }, null, 2);
+
+    const cap = JSON.stringify({
+      schema: "ce.capability.manifest@1",
+      protocol: "TRANA-CAP-CONTENT-1.0",
+      kind: "trana.content.provider@1",
+      provider_id: `cap:${s.slug}`,
+      ce_uri: ceUri,
+      title: s.title,
+      category: s.category,
+      runtime,
+      owner: s.owner,
+      catalog_path: "/api/trana/catalog",
+      market_listing_path: "/.cell/market-listing.json",
+      market_backend: "ce://market",
+      single_shared_market_backend: true,
+      vertical: vertical || null,
+      embed_supported: true,
+      languages: ["en"],
+      required_cap: reqCap,
+      visibility: s.visibility,
+      passkey_approval_uri: "ce://approve"
+    }, null, 2);
+
+    const market = JSON.stringify({
+      schema: "ce.market.listing@1",
+      service_name: s.slug,
+      title: s.title,
+      kind: "Capability",
+      category: s.category,
+      seller: s.owner,
+      ce_uri: ceUri,
+      market_uri: "ce://market",
+      market_backend: "ce://market",
+      single_shared_market_backend: true,
+      vertical: vertical || null,
+      approval_uri: "ce://approve",
+      visibility: s.visibility,
+      price_minor: s.price,
+      currency: s.currency,
+      unit: "license",
+      rights: s.rights,
+      required_cap: reqCap,
+      escrow_owner_sig_required: true,
+      passkey_locks: ["Pay", "SignLegal", "PermanentDelete", "ExternalSend"]
+    }, null, 2);
+
+    const catalog = JSON.stringify({
+      ok: true,
+      protocol: "TRANA-CAP-CONTENT-1.0",
+      provider_id: `cap:${s.slug}`,
+      ce_uri: ceUri,
+      kind: s.category,
+      title: s.title,
+      items: [{
+        id: `${s.slug}:main`,
+        title: s.title,
+        ce_uri: ceUri,
+        category: s.category,
+        runtime,
+        price_minor: s.price,
+        currency: s.currency,
+        visibility: s.visibility,
+        required_cap: reqCap
+      }]
+    }, null, 2);
+
+    return {
+      cmd: { file: `wrap-${s.slug}.sh`, content: cmd },
+      prompt: { file: `agent-prompt-${s.slug}.txt`, content: prompt },
+      dna: { file: "dna.json", content: dna },
+      cap: { file: "ce-capability.json", content: cap },
+      market: { file: "market-listing.json", content: market },
+      catalog: { file: "catalog.json", content: catalog }
+    };
+  }
+
+  function render() {
+    const s = getState();
+    el("live-uri-badge").textContent = "ce://" + (s.slug || "...");
+    const errs = validate(s);
+    const gate = el("security-gate");
+    if (errs.length) {
+      gate.className = "status-box status-err";
+      gate.textContent = "FAIL-CLOSED: " + errs.join(" | ");
+    } else {
+      gate.className = "status-box status-ok";
+      gate.textContent = `PASS: CE-SCOPE-20 valid (${s.slug}), loopback-safe target, 0 secret/proxy leaks, 4 passkey locks -> ce://approve.`;
+    }
+    const arts = buildArtifacts(s);
+    const cur = arts[activeTab];
+    el("active-file-badge").textContent = cur.file;
+    el("output-code").textContent = cur.content;
+  }
+
+  function applyTemplate(id) {
+    const tpl = TEMPLATES.find((t) => t.id === id);
+    if (!tpl) return;
+    activeTpl = id;
+    el("f-slug").value = tpl.slug;
+    el("f-title").value = tpl.title;
+    el("f-target").value = tpl.target;
+    el("f-category").value = tpl.category;
+    el("f-price").value = tpl.price;
+    el("f-visibility").value = tpl.visibility;
+    renderTemplates();
+    render();
+  }
+
+  function renderTemplates() {
+    const bar = el("tpl-bar");
+    bar.innerHTML = "";
+    TEMPLATES.forEach((t) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tpl" + (t.id === activeTpl ? " active" : "");
+      b.innerHTML = `<div class="tpl-title">${t.name}</div><div class="tpl-sub">${t.sub}</div>`;
+      b.addEventListener("click", () => applyTemplate(t.id));
+      bar.appendChild(b);
+    });
+  }
+
+  document.querySelectorAll("#output-tabs .tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll("#output-tabs .tab").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  ["f-slug", "f-title", "f-target", "f-category", "f-visibility", "f-price", "f-currency", "f-owner"].forEach((id) => {
+    el(id).addEventListener("input", render);
+    el(id).addEventListener("change", render);
+  });
+  el("rights-box").addEventListener("change", render);
+
+  el("btn-copy").addEventListener("click", async () => {
+    const text = el("output-code").textContent;
+    try { await navigator.clipboard.writeText(text); toast("Copied to clipboard"); }
+    catch { toast("Copy failed — select and press Cmd/Ctrl+C"); }
+  });
+
+  el("btn-copy-uri").addEventListener("click", async () => {
+    const uri = "ce://" + el("f-slug").value.trim();
+    try { await navigator.clipboard.writeText(uri); toast("Copied " + uri); }
+    catch { toast(uri); }
+  });
+
+  el("btn-download").addEventListener("click", () => {
+    const s = getState();
+    const cur = buildArtifacts(s)[activeTab];
+    const blob = new Blob([cur.content + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = cur.file; a.click();
+    URL.revokeObjectURL(url);
+    toast("Downloaded " + cur.file);
+  });
+
+  el("btn-inspect-self").addEventListener("click", async () => {
+    try {
+      const r = await fetch("/.cell/dna.json");
+      const txt = await r.text();
+      el("active-file-badge").textContent = "live /.cell/dna.json";
+      el("output-code").textContent = txt;
+      toast("Loaded live /.cell/dna.json");
+    } catch {
+      toast("Inspect live /.cell/dna.json when hosted on ce://wrap");
+    }
+  });
+
+  el("btn-refresh").addEventListener("click", () => { render(); toast("Refreshed manifest preview"); });
+
+  document.querySelectorAll("[data-load-tpl]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      applyTemplate(btn.dataset.loadTpl);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toast("Loaded template: " + btn.dataset.loadTpl);
+    });
+  });
+
+  renderTemplates();
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ce://docs-oss — Open-Source Team Wiki &amp; Markdown Pad (.cell)</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --surface: #111620;
+    --surface-2: #182030;
+    --border: #253045;
+    --border-hi: #3f5275;
+    --text: #e7e5e0;
+    --muted: #93a1ba;
+    --accent: #34d399;
+    --blue: #60a5fa;
+    --amber: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); display: flex; flex-direction: column; }
+  a { color: inherit; text-decoration: none; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 14px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--accent); background: rgba(52,211,153,0.08); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans);
+  }
+  .btn:hover { border-color: var(--border-hi); background: var(--surface-2); }
+  .btn-primary { background: #123328; border-color: #21664d; color: #86efac; }
+  .btn-amber { background: #33240d; border-color: #6b4b15; color: #fcd34d; }
+  .shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 920px) { .shell { grid-template-columns: 1fr; overflow: auto; } }
+  .sidebar { border-right: 1px solid var(--border); background: #0c1018; padding: 12px; display: flex; flex-direction: column; gap: 8px; overflow: auto; }
+  .search { width: 100%; padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; }
+  .page-btn {
+    width: 100%; text-align: left; padding: 8px 10px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); cursor: pointer; font-size: 13px;
+  }
+  .page-btn:hover { background: var(--surface); color: var(--text); }
+  .page-btn.active { background: #10241e; border-color: var(--accent); color: var(--text); font-weight: 600; }
+  .pane { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--border); }
+  .pane-bar { padding: 8px 12px; background: #0d1119; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+  .title-in { width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 17px; font-weight: 700; outline: none; }
+  textarea#editor {
+    flex: 1; width: 100%; padding: 14px; border: 0; resize: none; background: #07090e; color: #dbeafe;
+    font-family: var(--mono); font-size: 13px; line-height: 1.65; outline: none;
+  }
+  .preview { flex: 1; overflow: auto; padding: 18px 22px; background: var(--bg); font-size: 14px; line-height: 1.7; }
+  .preview h1, .preview h2, .preview h3 { margin: 16px 0 8px; letter-spacing: -0.02em; }
+  .preview h1 { font-size: 24px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .preview code { font-family: var(--mono); font-size: 12px; background: var(--surface-2); padding: 2px 5px; border-radius: 4px; color: #86efac; }
+  .preview pre { background: #05070b; border: 1px solid var(--border); padding: 12px; border-radius: 8px; overflow-x: auto; }
+  .preview pre code { background: none; padding: 0; color: #dbeafe; }
+  .preview blockquote { margin: 10px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface); color: var(--muted); }
+  .preview ul { padding-left: 22px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 80; padding: 20px; }
+  .modal { max-width: 680px; width: 100%; background: var(--surface); border: 1px solid var(--border-hi); border-radius: 12px; padding: 18px; }
+  .modal h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .modal pre { max-height: 360px; overflow: auto; background: #05070b; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 11px; color: #dbeafe; }
+  .toast { position: fixed; bottom: 14px; right: 14px; padding: 8px 12px; border-radius: 7px; background: #123328; border: 1px solid var(--accent); color: #d1fae5; font-family: var(--mono); font-size: 11px; display: none; z-index: 90; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span>OSS TEAM WIKI &amp; MARKDOWN PAD</span>
+    <span class="badge">ce://docs-oss</span>
+  </div>
+  <nav class="row">
+    <button class="btn btn-amber" type="button" id="btn-sell">Sell on ce://market</button>
+    <a class="btn" href="ce://market">ce://market</a>
+    <a class="btn" href="ce://trana">ce://trana</a>
+    <a class="btn" href="ce://wrap">ce://wrap</a>
+    <a class="btn" href="ce://approve">ce://approve</a>
+    <button class="btn" type="button" id="btn-manifest">Manifest</button>
+    <button class="btn" type="button" id="btn-refresh">Refresh</button>
+  </nav>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="row">
+      <button class="btn btn-primary" style="flex:1" id="btn-new">+ New Page</button>
+      <button class="btn" id="btn-del">Delete</button>
+    </div>
+    <input class="search" id="search" placeholder="Filter wiki pages...">
+    <div id="page-list"></div>
+  </aside>
+
+  <section class="pane">
+    <div class="pane-bar">
+      <div class="row">
+        <button class="btn" data-md="# ">H1</button>
+        <button class="btn" data-md="## ">H2</button>
+        <button class="btn" data-md="**bold**">Bold</button>
+        <button class="btn" data-md="`code`">Code</button>
+        <button class="btn" data-md="- [ ] ">Task</button>
+      </div>
+      <span id="stats">0 words</span>
+    </div>
+    <input class="title-in" id="page-title" placeholder="Page title...">
+    <textarea id="editor" spellcheck="true" placeholder="Write Markdown..."></textarea>
+  </section>
+
+  <section class="pane" style="border-right:0">
+    <div class="pane-bar">
+      <span>LIVE MARKDOWN PREVIEW</span>
+      <div class="row">
+        <button class="btn btn-primary" id="btn-export-md">Export .md</button>
+        <button class="btn" id="btn-export-json">Export Wiki JSON</button>
+        <button class="btn" id="btn-import">Import</button>
+        <input type="file" id="file-in" accept=".md,.json,.txt" style="display:none">
+      </div>
+    </div>
+    <article class="preview" id="preview"></article>
+  </section>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3><span id="modal-title">Capability Details</span><button class="btn" id="modal-close">Close</button></h3>
+    <pre id="modal-body"></pre>
+    <div class="row" style="margin-top:10px">
+      <a class="btn btn-amber" href="ce://market">Open ce://market</a>
+      <a class="btn" href="ce://approve">Passkey Gate (ce://approve)</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const KEY = "ce_docs_oss_v1";
+  const DEFAULT_PAGES = [
+    {
+      id: "welcome",
+      title: "Welcome to ce://docs-oss",
+      body: "# Team Wiki & Markdown Pad\n\nThis is a **100% self-contained, zero-CDN open-source wiki** wrapped as an independent `.cell/` capability (`ce://docs-oss`).\n\n## Why Wrap OSS Apps in `.cell/`?\n\n- **Instant CE Browser Access:** Available across every enrolled machine over post-quantum `ce-scale`.\n- **Fail-Closed Auth:** Enforces `CE-SCOPE-20` with zero loopback proxy leaks.\n- **Sellable on `ce://market`:** Ships with `.cell/dna.json`, `/.well-known/ce-capability.json`, and escrow-locked `.cell/market-listing.json`.\n\n> Hardware passkey locks (`Pay`, `SignLegal`, `PermanentDelete`, `ExternalSend`) always route to `ce://approve`."
+    },
+    {
+      id: "wrap-guide",
+      title: "Wrap Any OSS App in 1 Command",
+      body: "# 1-Command `.cell/` Wrapping\n\nPoint `ce-wrap-cap` at any static build or loopback service:\n\n```bash\nce-wrap-cap \\\n  --slug my-oss-app \\\n  --title \"My Open-Source App\" \\\n  --target ./dist \\\n  --category productivity \\\n  --price-cents 0 \\\n  --market-manifest --deploy\n```\n\nThen verify from a second enrolled device:\n\n```bash\nce-scale-deploy verify my-oss-app\nce-open ce://my-oss-app\n```"
+    },
+    {
+      id: "t3-runbook",
+      title: "T3 Code Multi-Machine Runbook",
+      body: "# T3 Code Over CE-Net Mesh\n\n- Open hub: `ce://t3-code` or `ce://t3-mesh`\n- Mint ephemeral pairing link: `ce-t3-mesh pair <node> --transport tailscale-https`\n- Verify routes & public port closure: `ce-t3-mesh verify`\n\n- [x] Loopback-only worker bind (`127.0.0.1:39461`)\n- [x] Zero stored pairing tokens\n- [x] Fail-closed PQC verification"
+    }
+  ];
+
+  let pages = [];
+  let activeId = "welcome";
+
+  const el = (id) => document.getElementById(id);
+  const toast = (m) => {
+    const t = el("toast"); t.textContent = m; t.style.display = "block";
+    clearTimeout(toast._tm); toast._tm = setTimeout(() => t.style.display = "none", 2000);
+  };
+
+  function esc(s) {
+    return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+  }
+
+  function renderMd(md) {
+    const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
+    let html = "", inCode = false, inList = false;
+    const inline = (s) => esc(s)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+    for (const line of lines) {
+      if (line.startsWith("```")) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += inCode ? "</code></pre>" : "<pre><code>";
+        inCode = !inCode;
+        continue;
+      }
+      if (inCode) { html += esc(line) + "\n"; continue; }
+      if (/^#{1,3}\s+/.test(line)) {
+        if (inList) { html += "</ul>"; inList = false; }
+        const lvl = line.match(/^(#+)/)[1].length;
+        html += `<h${lvl}>${inline(line.slice(lvl + 1))}</h${lvl}>`;
+      } else if (line.startsWith("> ")) {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<blockquote>${inline(line.slice(2))}</blockquote>`;
+      } else if (/^- \[(x| )\] /.test(line)) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        const checked = line[3] === "x" ? "checked" : "";
+        html += `<li><input type="checkbox" disabled ${checked}> ${inline(line.slice(6))}</li>`;
+      } else if (line.startsWith("- ")) {
+        if (!inList) { html += "<ul>"; inList = true; }
+        html += `<li>${inline(line.slice(2))}</li>`;
+      } else if (!line.trim()) {
+        if (inList) { html += "</ul>"; inList = false; }
+      } else {
+        if (inList) { html += "</ul>"; inList = false; }
+        html += `<p>${inline(line)}</p>`;
+      }
+    }
+    if (inList) html += "</ul>";
+    if (inCode) html += "</code></pre>";
+    return html;
+  }
+
+  function currentPage() {
+    return pages.find((p) => p.id === activeId) || pages[0];
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(pages)); } catch {}
+  }
+
+  function renderList() {
+    const q = el("search").value.trim().toLowerCase();
+    const list = el("page-list");
+    list.innerHTML = "";
+    pages.filter((p) => !q || p.title.toLowerCase().includes(q) || p.body.toLowerCase().includes(q)).forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "page-btn" + (p.id === activeId ? " active" : "");
+      b.textContent = p.title || "Untitled";
+      b.addEventListener("click", () => { activeId = p.id; renderAll(); });
+      list.appendChild(b);
+    });
+  }
+
+  function renderEditor() {
+    const p = currentPage();
+    if (!p) return;
+    activeId = p.id;
+    el("page-title").value = p.title;
+    el("editor").value = p.body;
+    el("preview").innerHTML = renderMd(p.body);
+    const words = p.body.trim() ? p.body.trim().split(/\s+/).length : 0;
+    el("stats").textContent = `${words} words · ${p.body.length} chars`;
+  }
+
+  function renderAll() { renderList(); renderEditor(); }
+
+  el("page-title").addEventListener("input", () => {
+    const p = currentPage(); if (!p) return;
+    p.title = el("page-title").value; save(); renderList();
+  });
+  el("editor").addEventListener("input", () => {
+    const p = currentPage(); if (!p) return;
+    p.body = el("editor").value; save();
+    el("preview").innerHTML = renderMd(p.body);
+    const words = p.body.trim() ? p.body.trim().split(/\s+/).length : 0;
+    el("stats").textContent = `${words} words · ${p.body.length} chars`;
+  });
+  el("search").addEventListener("input", renderList);
+
+  el("btn-new").addEventListener("click", () => {
+    const np = { id: "p-" + Date.now(), title: "New Wiki Page", body: "# New Wiki Page\n\nStart writing..." };
+    pages.unshift(np); activeId = np.id; save(); renderAll(); toast("Created new page");
+  });
+  el("btn-del").addEventListener("click", () => {
+    if (pages.length <= 1) return toast("Keep at least one page");
+    if (!confirm("Delete current page?")) return;
+    pages = pages.filter((p) => p.id !== activeId);
+    activeId = pages[0].id; save(); renderAll(); toast("Deleted page");
+  });
+
+  document.querySelectorAll("[data-md]").forEach((b) => {
+    b.addEventListener("click", () => {
+      const ta = el("editor");
+      const ins = b.dataset.md;
+      const start = ta.selectionStart, end = ta.selectionEnd;
+      ta.value = ta.value.slice(0, start) + ins + ta.value.slice(end);
+      ta.dispatchEvent(new Event("input"));
+      ta.focus();
+    });
+  });
+
+  el("btn-export-md").addEventListener("click", () => {
+    const p = currentPage(); if (!p) return;
+    const blob = new Blob([p.body + "\n"], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = (p.id || "page") + ".md"; a.click();
+    URL.revokeObjectURL(url); toast("Exported .md");
+  });
+  el("btn-export-json").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ schema: "ce.docs_oss@1", ce_uri: "ce://docs-oss", pages }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "docs-oss-wiki.json"; a.click();
+    URL.revokeObjectURL(url); toast("Exported Wiki JSON");
+  });
+  el("btn-import").addEventListener("click", () => el("file-in").click());
+  el("file-in").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    const txt = await f.text();
+    if (f.name.endsWith(".json")) {
+      try {
+        const parsed = JSON.parse(txt);
+        if (Array.isArray(parsed.pages) && parsed.pages.length) { pages = parsed.pages; activeId = pages[0].id; save(); renderAll(); toast("Imported wiki JSON"); return; }
+      } catch {}
+    }
+    const np = { id: "imp-" + Date.now(), title: f.name.replace(/\.[^.]+$/, ""), body: txt };
+    pages.unshift(np); activeId = np.id; save(); renderAll(); toast("Imported Markdown file");
+  });
+
+  const openModal = (title, body) => {
+    el("modal-title").textContent = title;
+    el("modal-body").textContent = body;
+    el("modal-bg").style.display = "flex";
+  };
+  el("modal-close").addEventListener("click", () => el("modal-bg").style.display = "none");
+  el("btn-sell").addEventListener("click", async () => {
+    try { openModal("Sell ce://docs-oss on ce://market", await (await fetch("/.cell/market-listing.json")).text()); }
+    catch { openModal("Sell ce://docs-oss", "ce-market-plug publish ./docs-oss --seller org:ce-net --dry-run"); }
+  });
+  el("btn-manifest").addEventListener("click", async () => {
+    try { openModal("Live /.well-known/ce-capability.json", await (await fetch("/.well-known/ce-capability.json")).text()); }
+    catch { openModal("Manifest", "Served at /.well-known/ce-capability.json"); }
+  });
+  el("btn-refresh").addEventListener("click", () => { renderAll(); toast("Refreshed wiki"); });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    pages = Array.isArray(saved) && saved.length ? saved : DEFAULT_PAGES;
+  } catch { pages = DEFAULT_PAGES; }
+  renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ce://canvas-oss — Open-Source Whiteboard &amp; Diagram Canvas (.cell)</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --surface: #111620;
+    --surface-2: #182030;
+    --border: #253045;
+    --border-hi: #3f5275;
+    --text: #e7e5e0;
+    --muted: #93a1ba;
+    --accent: #34d399;
+    --amber: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); display: flex; flex-direction: column; }
+  a { color: inherit; text-decoration: none; }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 14px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--accent); background: rgba(52,211,153,0.08); }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn {
+    padding: 6px 10px; border-radius: 7px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans);
+  }
+  .btn:hover { border-color: var(--border-hi); background: var(--surface-2); }
+  .btn.active { border-color: var(--accent); background: #102a22; color: #86efac; }
+  .btn-amber { background: #33240d; border-color: #6b4b15; color: #fcd34d; }
+  .btn-primary { background: #123328; border-color: #21664d; color: #86efac; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 14px; background: #0d1119; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .swatch.active { border-color: #fff; transform: scale(1.1); }
+  .stage { position: relative; flex: 1; overflow: hidden; background: #090c12; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+  .status {
+    position: absolute; bottom: 12px; left: 12px; padding: 6px 10px; border-radius: 7px;
+    background: rgba(17,22,32,0.9); border: 1px solid var(--border); font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 80; padding: 20px;
+  }
+  .modal { max-width: 680px; width: 100%; background: var(--surface); border: 1px solid var(--border-hi); border-radius: 12px; padding: 18px; }
+  .modal h3 { margin: 0 0 10px; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+  .modal pre { max-height: 360px; overflow: auto; background: #05070b; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: var(--mono); font-size: 11px; color: #dbeafe; }
+  .toast { position: fixed; bottom: 14px; right: 14px; padding: 8px 12px; border-radius: 7px; background: #123328; border: 1px solid var(--accent); color: #d1fae5; font-family: var(--mono); font-size: 11px; display: none; z-index: 90; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span>OSS WHITEBOARD CANVAS</span>
+    <span class="badge">ce://canvas-oss</span>
+  </div>
+  <nav class="row">
+    <button class="btn btn-amber" type="button" id="btn-sell">Sell on ce://market</button>
+    <a class="btn" href="ce://market">ce://market</a>
+    <a class="btn" href="ce://trana">ce://trana</a>
+    <a class="btn" href="ce://wrap">ce://wrap</a>
+    <a class="btn" href="ce://approve">ce://approve</a>
+    <button class="btn" type="button" id="btn-manifest">Manifest</button>
+    <button class="btn" type="button" id="btn-refresh">Refresh</button>
+  </nav>
+</header>
+
+<section class="toolbar">
+  <div class="row" id="tools">
+    <button class="btn active" data-tool="select">Select / Move</button>
+    <button class="btn" data-tool="pen">Pen</button>
+    <button class="btn" data-tool="box">Box Node</button>
+    <button class="btn" data-tool="arrow">Arrow</button>
+    <button class="btn" data-tool="sticky">Sticky Note</button>
+    <button class="btn" data-tool="text">Label</button>
+    <button class="btn" data-tool="erase">Eraser</button>
+  </div>
+  <div class="row">
+    <div class="row" id="swatches"></div>
+    <button class="btn" type="button" id="btn-undo">Undo</button>
+    <button class="btn" type="button" id="btn-preset">Mesh Preset</button>
+    <button class="btn btn-primary" type="button" id="btn-svg">Export SVG</button>
+    <button class="btn" type="button" id="btn-json">Export JSON</button>
+    <button class="btn" type="button" id="btn-import">Import JSON</button>
+    <button class="btn" type="button" id="btn-clear">Clear</button>
+    <input type="file" id="file-in" accept=".json" style="display:none">
+  </div>
+</section>
+
+<main class="stage">
+  <canvas id="board"></canvas>
+  <div class="status" id="status-bar">Ready · 0 objects · Snap grid ON · Local auto-saved</div>
+</main>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <h3><span id="modal-title">Capability Details</span><button class="btn" id="modal-close">Close</button></h3>
+    <pre id="modal-body"></pre>
+    <div class="row" style="margin-top:10px">
+      <a class="btn btn-amber" href="ce://market">Open ce://market</a>
+      <a class="btn" href="ce://approve">Passkey Gate (ce://approve)</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const COLORS = ["#34d399", "#60a5fa", "#f59e0b", "#f472b6", "#e7e5e0", "#a78bfa"];
+  const STORAGE_KEY = "ce_canvas_oss_v1";
+  const canvas = document.getElementById("board");
+  const ctx = canvas.getContext("2d");
+  let tool = "select";
+  let color = COLORS[0];
+  let items = [];
+  let history = [];
+  let draft = null;
+  let dragging = null;
+
+  const toast = (m) => {
+    const t = document.getElementById("toast");
+    t.textContent = m; t.style.display = "block";
+    clearTimeout(toast._tm); toast._tm = setTimeout(() => t.style.display = "none", 2000);
+  };
+
+  function presetScene() {
+    return [
+      { id: 1, type: "box", x: 80, y: 110, w: 180, h: 74, color: "#60a5fa", label: "OSS App (T3 / Wiki / API)" },
+      { id: 2, type: "arrow", x1: 260, y1: 147, x2: 350, y2: 147, color: "#34d399" },
+      { id: 3, type: "box", x: 355, y: 110, w: 190, h: 74, color: "#34d399", label: "ce-wrap-cap (.cell/)" },
+      { id: 4, type: "arrow", x1: 545, y1: 147, x2: 635, y2: 147, color: "#34d399" },
+      { id: 5, type: "box", x: 640, y: 80, w: 195, h: 64, color: "#a78bfa", label: "CE Browser (ce://<slug>)" },
+      { id: 6, type: "box", x: 640, y: 168, w: 195, h: 64, color: "#f59e0b", label: "ce://market Listing" },
+      { id: 7, type: "sticky", x: 355, y: 235, w: 220, h: 100, color: "#f59e0b", label: "CE-SCOPE-20 Fail-Closed\nZero loopback proxy leaks\nEscrow -> ce://approve" }
+    ];
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch {}
+    document.getElementById("status-bar").textContent = `Tool: ${tool} · ${items.length} objects · Local auto-saved · Zero-CDN HTML5 Canvas`;
+  }
+
+  function pushHistory() {
+    history.push(JSON.stringify(items));
+    if (history.length > 40) history.shift();
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = canvas.parentElement.getBoundingClientRect();
+    canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    canvas.height = Math.max(1, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawGrid(w, h) {
+    ctx.fillStyle = "#090c12";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(148,163,184,0.08)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }
+
+  function drawItem(it) {
+    ctx.save();
+    ctx.strokeStyle = it.color || "#34d399";
+    ctx.fillStyle = it.color || "#34d399";
+    ctx.lineWidth = 2.2;
+    if (it.type === "pen") {
+      if (!it.pts || it.pts.length < 2) { ctx.restore(); return; }
+      ctx.beginPath();
+      ctx.moveTo(it.pts[0][0], it.pts[0][1]);
+      for (let i = 1; i < it.pts.length; i++) ctx.lineTo(it.pts[i][0], it.pts[i][1]);
+      ctx.stroke();
+    } else if (it.type === "box") {
+      ctx.fillStyle = "rgba(17,22,32,0.92)";
+      ctx.beginPath(); ctx.roundRect(it.x, it.y, it.w, it.h, 10); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e7e5e0"; ctx.font = "600 13px -apple-system, sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(it.label || "Node", it.x + it.w / 2, it.y + it.h / 2, Math.max(20, it.w - 16));
+    } else if (it.type === "sticky") {
+      ctx.fillStyle = "rgba(245,158,11,0.16)";
+      ctx.strokeStyle = it.color || "#f59e0b";
+      ctx.beginPath(); ctx.roundRect(it.x, it.y, it.w, it.h, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fef3c7"; ctx.font = "500 12px ui-monospace, monospace";
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      String(it.label || "Note").split("\n").forEach((line, idx) => {
+        ctx.fillText(line, it.x + 12, it.y + 12 + idx * 18, Math.max(20, it.w - 24));
+      });
+    } else if (it.type === "arrow") {
+      ctx.beginPath(); ctx.moveTo(it.x1, it.y1); ctx.lineTo(it.x2, it.y2); ctx.stroke();
+      const ang = Math.atan2(it.y2 - it.y1, it.x2 - it.x1);
+      const len = 11;
+      ctx.beginPath();
+      ctx.moveTo(it.x2, it.y2);
+      ctx.lineTo(it.x2 - len * Math.cos(ang - 0.4), it.y2 - len * Math.sin(ang - 0.4));
+      ctx.lineTo(it.x2 - len * Math.cos(ang + 0.4), it.y2 - len * Math.sin(ang + 0.4));
+      ctx.closePath(); ctx.fill();
+    } else if (it.type === "text") {
+      ctx.font = "600 15px -apple-system, sans-serif";
+      ctx.textAlign = "left"; ctx.textBaseline = "top";
+      ctx.fillText(it.label || "Label", it.x, it.y);
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    drawGrid(r.width, r.height);
+    items.forEach(drawItem);
+    if (draft) drawItem(draft);
+  }
+
+  function pt(e) {
+    const r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function hitTest(x, y) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const it = items[i];
+      if (it.type === "box" || it.type === "sticky") {
+        if (x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) return i;
+      } else if (it.type === "text") {
+        if (x >= it.x - 4 && x <= it.x + 180 && y >= it.y - 4 && y <= it.y + 26) return i;
+      } else if (it.type === "arrow") {
+        const mx = (it.x1 + it.x2) / 2, my = (it.y1 + it.y2) / 2;
+        if (Math.hypot(x - mx, y - my) < 28) return i;
+      } else if (it.type === "pen" && it.pts) {
+        if (it.pts.some((p) => Math.hypot(x - p[0], y - p[1]) < 14)) return i;
+      }
+    }
+    return -1;
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const p = pt(e);
+    if (tool === "erase") {
+      const idx = hitTest(p.x, p.y);
+      if (idx >= 0) { pushHistory(); items.splice(idx, 1); save(); draw(); }
+      return;
+    }
+    if (tool === "select") {
+      const idx = hitTest(p.x, p.y);
+      if (idx >= 0) {
+        pushHistory();
+        dragging = { idx, ox: p.x, oy: p.y };
+      }
+      return;
+    }
+    if (tool === "text") {
+      const lbl = prompt("Enter label text:", "Capability Node");
+      if (lbl) { pushHistory(); items.push({ id: Date.now(), type: "text", x: p.x, y: p.y, color, label: lbl }); save(); draw(); }
+      return;
+    }
+    if (tool === "sticky") {
+      const lbl = prompt("Sticky note text:", "Idea / Task");
+      if (lbl) { pushHistory(); items.push({ id: Date.now(), type: "sticky", x: p.x, y: p.y, w: 190, h: 90, color: "#f59e0b", label: lbl }); save(); draw(); }
+      return;
+    }
+    if (tool === "pen") {
+      draft = { id: Date.now(), type: "pen", color, pts: [[p.x, p.y]] };
+    } else if (tool === "box") {
+      draft = { id: Date.now(), type: "box", x: p.x, y: p.y, w: 10, h: 10, color, label: "New Node" };
+    } else if (tool === "arrow") {
+      draft = { id: Date.now(), type: "arrow", x1: p.x, y1: p.y, x2: p.x, y2: p.y, color };
+    }
+    draw();
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const p = pt(e);
+    if (dragging) {
+      const dx = p.x - dragging.ox, dy = p.y - dragging.oy;
+      dragging.ox = p.x; dragging.oy = p.y;
+      const it = items[dragging.idx];
+      if (it.type === "box" || it.type === "sticky" || it.type === "text") { it.x += dx; it.y += dy; }
+      else if (it.type === "arrow") { it.x1 += dx; it.y1 += dy; it.x2 += dx; it.y2 += dy; }
+      else if (it.type === "pen") { it.pts = it.pts.map(([x, y]) => [x + dx, y + dy]); }
+      draw();
+      return;
+    }
+    if (!draft) return;
+    if (draft.type === "pen") draft.pts.push([p.x, p.y]);
+    else if (draft.type === "box") { draft.w = Math.max(40, p.x - draft.x); draft.h = Math.max(36, p.y - draft.y); }
+    else if (draft.type === "arrow") { draft.x2 = p.x; draft.y2 = p.y; }
+    draw();
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (dragging) { dragging = null; save(); return; }
+    if (!draft) return;
+    if (draft.type === "box") {
+      const lbl = prompt("Box label:", "Service .cell/");
+      if (lbl) draft.label = lbl;
+    }
+    pushHistory();
+    items.push(draft);
+    draft = null;
+    save();
+    draw();
+  });
+
+  function exportSvg() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    const esc = (s) => String(s || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]));
+    const body = items.map((it) => {
+      if (it.type === "box" || it.type === "sticky") {
+        return `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" rx="8" fill="#111620" stroke="${it.color}" stroke-width="2"/><text x="${it.x + 12}" y="${it.y + 28}" fill="#e7e5e0" font-family="sans-serif" font-size="13">${esc(it.label)}</text>`;
+      }
+      if (it.type === "arrow") {
+        return `<line x1="${it.x1}" y1="${it.y1}" x2="${it.x2}" y2="${it.y2}" stroke="${it.color}" stroke-width="2.2"/>`;
+      }
+      if (it.type === "pen" && it.pts) {
+        return `<polyline fill="none" stroke="${it.color}" stroke-width="2.2" points="${it.pts.map((p) => p.join(",")).join(" ")}"/>`;
+      }
+      if (it.type === "text") {
+        return `<text x="${it.x}" y="${it.y + 14}" fill="${it.color}" font-family="sans-serif" font-size="15">${esc(it.label)}</text>`;
+      }
+      return "";
+    }).join("\n");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(r.width)}" height="${Math.round(r.height)}" style="background:#090c12">\n${body}\n</svg>\n`;
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "canvas-oss-diagram.svg"; a.click();
+    URL.revokeObjectURL(url);
+    toast("Exported SVG");
+  }
+
+  // UI wiring
+  document.querySelectorAll("#tools .btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      tool = b.dataset.tool;
+      document.querySelectorAll("#tools .btn").forEach((x) => x.classList.toggle("active", x === b));
+      save();
+    });
+  });
+
+  const sw = document.getElementById("swatches");
+  COLORS.forEach((c) => {
+    const d = document.createElement("button");
+    d.type = "button"; d.className = "swatch" + (c === color ? " active" : ""); d.style.background = c;
+    d.addEventListener("click", () => { color = c; sw.querySelectorAll(".swatch").forEach((x) => x.classList.toggle("active", x === d)); });
+    sw.appendChild(d);
+  });
+
+  document.getElementById("btn-undo").addEventListener("click", () => {
+    if (!history.length) return toast("Nothing to undo");
+    items = JSON.parse(history.pop()); save(); draw();
+  });
+  document.getElementById("btn-preset").addEventListener("click", () => { pushHistory(); items = presetScene(); save(); draw(); toast("Loaded CE-Net Mesh Preset"); });
+  document.getElementById("btn-clear").addEventListener("click", () => { pushHistory(); items = []; save(); draw(); toast("Cleared canvas"); });
+  document.getElementById("btn-svg").addEventListener("click", exportSvg);
+  document.getElementById("btn-json").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ schema: "ce.canvas_oss@1", ce_uri: "ce://canvas-oss", items }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = "canvas-oss-scene.json"; a.click();
+    URL.revokeObjectURL(url); toast("Exported JSON");
+  });
+  document.getElementById("btn-import").addEventListener("click", () => document.getElementById("file-in").click());
+  document.getElementById("file-in").addEventListener("change", async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (Array.isArray(parsed.items)) { pushHistory(); items = parsed.items; save(); draw(); toast("Imported scene"); }
+    } catch { toast("Invalid JSON scene"); }
+  });
+
+  const openModal = (title, body) => {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-body").textContent = body;
+    document.getElementById("modal-bg").style.display = "flex";
+  };
+  document.getElementById("modal-close").addEventListener("click", () => document.getElementById("modal-bg").style.display = "none");
+  document.getElementById("btn-sell").addEventListener("click", async () => {
+    try { openModal("Sell ce://canvas-oss on ce://market", await (await fetch("/.cell/market-listing.json")).text()); }
+    catch { openModal("Sell ce://canvas-oss", "ce-market-plug publish ./canvas-oss --seller org:ce-net --dry-run"); }
+  });
+  document.getElementById("btn-manifest").addEventListener("click", async () => {
+    try { openModal("Live /.well-known/ce-capability.json", await (await fetch("/.well-known/ce-capability.json")).text()); }
+    catch { openModal("Manifest", "Served at /.well-known/ce-capability.json"); }
+  });
+  document.getElementById("btn-refresh").addEventListener("click", () => { draw(); toast("Canvas refreshed"); });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    items = Array.isArray(saved) && saved.length ? saved : presetScene();
+  } catch { items = presetScene(); }
+
+  window.addEventListener("resize", resize);
+  resize();
+  save();
+})();
+</script>
+</body>
+</html>

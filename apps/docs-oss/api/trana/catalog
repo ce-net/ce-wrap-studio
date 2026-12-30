@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "provider_id": "cap:docs-oss",
+  "ce_uri": "ce://docs-oss",
+  "kind": "productivity",
+  "title": "OSS Team Wiki & Markdown Pad",
+  "items": [
+    {
+      "id": "docs-oss:main",
+      "title": "OSS Team Wiki & Markdown Pad",
+      "summary": "OSS Team Wiki & Markdown Pad wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+      "ce_uri": "ce://docs-oss",
+      "category": "productivity",
+      "runtime": "static-web",
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "required_cap": "net.scale:app:docs-oss"
+    }
+  ]
+}

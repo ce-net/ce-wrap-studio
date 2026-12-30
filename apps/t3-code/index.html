@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ce://t3-code — T3 Code Capability Hub &amp; Multi-Machine Mesh</title>
+<style>
+  :root {
+    --bg: #080a0e;
+    --surface: #10141c;
+    --surface-2: #171e2b;
+    --border: #242e40;
+    --border-hi: #3b4c6b;
+    --text: #e7e5e0;
+    --muted: #93a1ba;
+    --green: #34d399;
+    --blue: #60a5fa;
+    --amber: #f59e0b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 20px; background: rgba(8,10,14,0.95); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.02em; }
+  .badge { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--green); background: rgba(52,211,153,0.08); }
+  .nav { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: var(--sans);
+  }
+  .btn:hover { border-color: var(--border-hi); background: var(--surface-2); }
+  .btn-primary { background: #123328; border-color: #21664d; color: #86efac; }
+  .btn-amber { background: #33240d; border-color: #6b4b15; color: #fcd34d; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px 20px 64px; }
+  .hero { margin-bottom: 22px; }
+  .hero h1 { margin: 0 0 6px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -0.03em; }
+  .hero p { margin: 0; color: var(--muted); max-width: 760px; font-size: 14px; }
+  .mesh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .node-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; cursor: pointer; transition: border-color .15s;
+  }
+  .node-card:hover { border-color: var(--border-hi); }
+  .node-card.active { border-color: var(--green); background: #0f201b; }
+  .node-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .node-name { font-weight: 700; font-size: 15px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+  .uri { font-family: var(--mono); font-size: 12px; color: var(--green); }
+  .meta { font-size: 12px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-family: var(--mono); font-size: 10px; padding: 2px 7px; border-radius: 5px; background: var(--bg); border: 1px solid var(--border); color: var(--blue); }
+  .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 18px; }
+  @media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; display: flex; align-items: center; justify-content: space-between; }
+  .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .controls select {
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 12px;
+  }
+  pre {
+    margin: 0; padding: 14px; border-radius: 9px; background: #05070b; border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; color: #dbeafe;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .rule-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+  .rule-list li { margin-bottom: 8px; }
+  .rule-list strong { color: var(--text); }
+  .toast { position: fixed; bottom: 18px; right: 18px; padding: 10px 14px; border-radius: 8px; background: #123328; border: 1px solid var(--green); color: #d1fae5; font-family: var(--mono); font-size: 12px; display: none; z-index: 90; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span>T3 CODE CAPABILITY HUB</span>
+    <span class="badge">ce://t3-code</span>
+    <span class="badge">MULTI-OVERLAY PQC</span>
+  </div>
+  <nav class="nav">
+    <a class="btn btn-primary" href="ce://t3-mesh">ce://t3-mesh</a>
+    <a class="btn" href="ce://wrap">ce://wrap</a>
+    <a class="btn" href="ce://market">ce://market</a>
+    <a class="btn" href="ce://trana">ce://trana</a>
+    <a class="btn btn-amber" href="ce://approve">ce://approve</a>
+    <button class="btn" type="button" id="btn-manifest">Manifest</button>
+    <button class="btn" type="button" id="btn-refresh">Refresh</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>T3 Code Everywhere — Wrapped in <code>.cell/</code> Across All Mesh Machines</h1>
+    <p>Launch and pair T3 Code workers across every enrolled workstation and cloud Linux worker over post-quantum <code>ce-scale</code>, Tailscale Serve HTTPS, NetBird (<code>wt0</code>), WireGuard (<code>wgce0</code>), and NetMesh (<code>nm0</code>). Loopback-only workers, zero <code>0.0.0.0</code> binds, zero stored pairing tokens.</p>
+  </section>
+
+  <section class="mesh-grid" id="node-grid"></section>
+
+  <section class="split">
+    <div class="card">
+      <h2>
+        <span>Device Switcher &amp; Ephemeral Pairing</span>
+        <span class="badge" id="sel-node-badge">selected: macbook</span>
+      </h2>
+      <div class="controls">
+        <select id="sel-transport" aria-label="Overlay transport">
+          <option value="ce-scale">ce-scale PQC (Preferred)</option>
+          <option value="tailscale-https">Tailscale HTTPS Serve</option>
+          <option value="tailscale">Tailscale Direct</option>
+          <option value="netbird">NetBird (wt0)</option>
+          <option value="wgce">ce-scale WG (wgce0)</option>
+          <option value="netmesh">NetMesh (nm0)</option>
+        </select>
+        <select id="sel-ttl" aria-label="Pairing token TTL">
+          <option value="5m">TTL: 5m (strict)</option>
+          <option value="15m" selected>TTL: 15m (default)</option>
+          <option value="30m">TTL: 30m</option>
+        </select>
+      </div>
+      <pre id="cmd-preview"></pre>
+      <div class="actions">
+        <a class="btn btn-primary" id="btn-launch-node" href="ce://t3-macbook">Open ce://t3-macbook</a>
+        <button class="btn" type="button" id="btn-copy-cmd">Copy Commands</button>
+        <a class="btn" href="ce://wrap">Wrap New T3 Node</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Fail-Closed Bridge &amp; Security Guarantees</span>
+        <span class="badge">CE-SCOPE-20</span>
+      </h2>
+      <ul class="rule-list">
+        <li><strong>Loopback-Only Worker:</strong> Each T3 worker binds strictly to <code>127.0.0.1:39461</code> (or <code>127.0.0.1:3773</code> on macOS) with <code>UMask=0077</code>.</li>
+        <li><strong>Blood 0.0.26 Overlay Bridge:</strong> <code>ce-t3-mesh-blood bridge --auto-overlays</code> binds exclusively to RFC-6598 Tailscale and private VPN interfaces, refusing <code>0.0.0.0</code> and public <code>eth0</code> fail-closed (exit 2).</li>
+        <li><strong>Zero Stored Pairing Tokens:</strong> <code>ce-t3-mesh pair</code> mints ephemeral short-TTL links on demand; tokens are never written to Git, HTML, or <code>Agent-Results/</code>.</li>
+        <li><strong>Pure <code>ce://</code> Routes:</strong> Open natively in CE Browser via <code>ce-open ce://t3-&lt;node&gt;</code> with zero loopback router proxy leaks.</li>
+        <li><strong>Market-Ready Capability:</strong> Packaged with <code>.cell/dna.json</code>, <code>/.well-known/ce-capability.json</code>, and <code>.cell/market-listing.json</code> for 1-click installs from <code>ce://market</code>.</li>
+      </ul>
+      <div class="actions">
+        <button class="btn" type="button" id="btn-show-bridge">Show Worker Setup Recipe</button>
+        <a class="btn btn-amber" href="ce://market">List on ce://market</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const NODES = [
+    { id: "macbook", label: "Workstation (macOS)", uri: "ce://t3-macbook", role: "Interactive Terminal & Control Surface", port: 3773, overlays: ["ce-scale PQC", "Tailscale HTTPS", "wgce0", "nm0"] },
+    { id: "foreman-ops-1", label: "Cloud Worker (16c/32G)", uri: "ce://t3-foreman-ops-1", role: "Primary Build & Compute Worker", port: 39461, overlays: ["ce-scale PQC", "Tailscale HTTPS", "NetBird wt0", "nm0"] },
+    { id: "leif-desk", label: "Linux Worker (x86_64)", uri: "ce://t3-leif-desk", role: "x86_64 Build, Test & Static Host", port: 39461, overlays: ["ce-scale PQC", "Tailscale", "wgce0", "nm0"] },
+    { id: "debian", label: "Home Hub (24/7)", uri: "ce://t3-debian", role: "24/7 Sync, Mail & Bot Hub", port: 39461, overlays: ["ce-scale PQC", "Tailscale", "NetBird wt0", "wgce0", "nm0"] }
+  ];
+
+  let selected = NODES[0];
+  let showBridge = false;
+
+  const el = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = el("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(toast._tm);
+    toast._tm = setTimeout(() => { t.style.display = "none"; }, 2200);
+  };
+
+  function renderNodes() {
+    const g = el("node-grid");
+    g.innerHTML = "";
+    NODES.forEach((n) => {
+      const d = document.createElement("div");
+      d.className = "node-card" + (n.id === selected.id ? " active" : "");
+      d.innerHTML = `
+        <div class="node-head">
+          <div class="node-name"><span class="dot"></span>${n.id}</div>
+          <span class="uri">${n.uri}</span>
+        </div>
+        <div class="meta">${n.label} · ${n.role}</div>
+        <div class="chips">${n.overlays.map((o) => `<span class="chip">${o}</span>`).join("")}</div>
+      `;
+      d.addEventListener("click", () => { selected = n; showBridge = false; renderNodes(); renderCmd(); });
+      g.appendChild(d);
+    });
+  }
+
+  function renderCmd() {
+    const tr = el("sel-transport").value;
+    const ttl = el("sel-ttl").value;
+    el("sel-node-badge").textContent = "selected: " + selected.id;
+    const launch = el("btn-launch-node");
+    launch.href = selected.uri;
+    launch.textContent = "Open " + selected.uri;
+
+    if (showBridge) {
+      el("cmd-preview").textContent = [
+        `# Add any new Linux worker to T3 Code + CE Browser Mesh (${selected.id})`,
+        `# 1. Run T3 worker bound strictly to loopback (never 0.0.0.0)`,
+        `t3 serve --host 127.0.0.1 --port ${selected.port}`,
+        "",
+        `# 2. Wrap into .cell/ capability & deploy over post-quantum ce-scale`,
+        `ce-wrap-cap --slug t3-${selected.id} --title "T3 Code (${selected.id})" --target 127.0.0.1:${selected.port} --category developer-tools --price-cents 0 --market-manifest --deploy`,
+        "",
+        `# 3. Enable Blood 0.0.26 fail-closed private overlay bridge`,
+        `ce-t3-mesh-blood bridge --target 127.0.0.1:${selected.port} --port ${selected.port} --auto-overlays`,
+        "",
+        `# 4. Verify all routes & empty-caps denial from a second device`,
+        `ce-t3-mesh verify`
+      ].join("\n");
+      return;
+    }
+
+    el("cmd-preview").textContent = [
+      `# Check live multi-overlay matrix across all mesh devices`,
+      `ce-t3-mesh status`,
+      "",
+      `# Open ${selected.id} natively inside CE-Net Browser (pure ce:// PQC route)`,
+      `ce-open ${selected.uri}`,
+      "",
+      `# Mint a short-lived ephemeral pairing link for T3 Desktop (never persisted)`,
+      `ce-t3-mesh pair ${selected.id} --transport ${tr} --ttl ${ttl}`,
+      "",
+      `# Verify fail-closed PQC auth & closed public eth0 across all routes`,
+      `ce-scale-deploy verify t3-${selected.id}`,
+      `ce-t3-mesh verify`
+    ].join("\n");
+  }
+
+  el("sel-transport").addEventListener("change", () => { showBridge = false; renderCmd(); });
+  el("sel-ttl").addEventListener("change", () => { showBridge = false; renderCmd(); });
+  el("btn-show-bridge").addEventListener("click", () => { showBridge = !showBridge; renderCmd(); });
+  el("btn-copy-cmd").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(el("cmd-preview").textContent); toast("Copied commands"); }
+    catch { toast("Select and copy manually"); }
+  });
+  el("btn-manifest").addEventListener("click", async () => {
+    try {
+      const r = await fetch("/.well-known/ce-capability.json");
+      el("cmd-preview").textContent = await r.text();
+      toast("Loaded live /.well-known/ce-capability.json");
+    } catch { toast("Manifest loads when served via ce://t3-code"); }
+  });
+  el("btn-refresh").addEventListener("click", () => { showBridge = false; renderNodes(); renderCmd(); toast("Refreshed T3 Hub"); });
+
+  renderNodes();
+  renderCmd();
+})();
+</script>
+</body>
+</html>

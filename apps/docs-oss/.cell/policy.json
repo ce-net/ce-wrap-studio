@@ -1,0 +1,21 @@
+{
+  "schema": "ce.scope20.policy@1",
+  "ce_uri": "ce://docs-oss",
+  "default_action": "deny",
+  "required_cap": "net.scale:app:docs-oss",
+  "trusted_issuer_required": true,
+  "loopback_only_upstream": true,
+  "forbid_loopback_router_leaks": true,
+  "forbid_path_traversal": true,
+  "egress_secret_scrubbing": true,
+  "granted_rights": [
+    "Read",
+    "Run"
+  ],
+  "passkey_locks": {
+    "Pay": "ce://approve",
+    "SignLegal": "ce://approve",
+    "PermanentDelete": "ce://approve",
+    "ExternalSend": "ce://approve"
+  }
+}

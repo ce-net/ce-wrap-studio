@@ -1,0 +1,26 @@
+{
+  "id": "cell:org.docs-oss@1.0.0",
+  "name": "docs-oss",
+  "title": "OSS Team Wiki & Markdown Pad",
+  "version": "1.0.0",
+  "kind": "trana.content.provider@1",
+  "category": "productivity",
+  "runtime": "static-web",
+  "target_mode": "dir",
+  "upstream": "static:root",
+  "ce_uri": "ce://docs-oss",
+  "owner": "org:ce-net",
+  "description": "OSS Team Wiki & Markdown Pad wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+  "capabilities": [
+    "trana.content:read",
+    "net.scale:app:docs-oss"
+  ],
+  "rights": [
+    "Read",
+    "Run"
+  ],
+  "policy_ref": ".cell/policy.json",
+  "manifest_ref": ".well-known/ce-capability.json",
+  "market_listing_ref": ".cell/market-listing.json",
+  "generated_at": "2026-12-30T00:16:51Z"
+}

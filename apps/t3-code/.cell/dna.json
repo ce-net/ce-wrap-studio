@@ -1,0 +1,26 @@
+{
+  "id": "cell:org.t3-code@1.0.0",
+  "name": "t3-code",
+  "title": "T3 Code Capability Hub & Mesh Launcher",
+  "version": "1.0.0",
+  "kind": "trana.content.provider@1",
+  "category": "developer-tools",
+  "runtime": "t3-code",
+  "target_mode": "dir",
+  "upstream": "static:root",
+  "ce_uri": "ce://t3-code",
+  "owner": "org:ce-net",
+  "description": "T3 Code Capability Hub & Mesh Launcher wrapped as a sovereign CE-SCOPE-20 .cell/ capability (t3-code).",
+  "capabilities": [
+    "trana.content:read",
+    "net.scale:app:t3-code"
+  ],
+  "rights": [
+    "Read",
+    "Run"
+  ],
+  "policy_ref": ".cell/policy.json",
+  "manifest_ref": ".well-known/ce-capability.json",
+  "market_listing_ref": ".cell/market-listing.json",
+  "generated_at": "2026-12-30T00:16:51Z"
+}

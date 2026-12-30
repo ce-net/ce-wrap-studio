@@ -1,0 +1,41 @@
+{
+  "schema": "ce.market.listing@1",
+  "service_name": "canvas-oss",
+  "title": "OSS Collaborative Whiteboard Canvas",
+  "description": "OSS Collaborative Whiteboard Canvas wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+  "kind": "Capability",
+  "category": "collaboration",
+  "seller": "org:ce-net",
+  "ce_uri": "ce://canvas-oss",
+  "catalog_uri": "ce://canvas-oss/api/trana/catalog",
+  "manifest_uri": "ce://canvas-oss/.well-known/ce-capability.json",
+  "market_uri": "ce://market",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "vertical": null,
+  "trana_uri": "ce://trana",
+  "approval_uri": "ce://approve",
+  "visibility": "PublicOpenSource",
+  "price_minor": 0,
+  "currency": "USD",
+  "unit": "license",
+  "rights": [
+    "Read",
+    "Run"
+  ],
+  "required_cap": "net.scale:app:canvas-oss",
+  "escrow_owner_sig_required": true,
+  "passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "bundle_sha256": "9359d3bfe5bdc2c516692afe2024ad7cae09a8e44564216ddbc0bc090e7d7f34",
+  "agent_publish_prompt": "Wrap and publish ce://canvas-oss (OSS Collaborative Whiteboard Canvas) directly to the single shared ce://market backend with CE-SCOPE-20 fail-closed verification and escrow locked to ce://approve.",
+  "publish_commands": [
+    "ce-market-plug publish canvas-oss --seller org:ce-net --dry-run",
+    "ce-market-cli catalog-publish canvas-oss \"OSS Collaborative Whiteboard Canvas\" org:ce-net Capability ce://canvas-oss --visibility PublicOpenSource"
+  ],
+  "generated_at": "2026-12-30T00:16:51Z"
+}

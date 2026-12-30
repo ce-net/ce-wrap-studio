@@ -1,0 +1,25 @@
+{
+  "schema": "ce.capability.manifest@1",
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "trana.content.provider@1",
+  "provider_id": "cap:canvas-oss",
+  "ce_uri": "ce://canvas-oss",
+  "title": "OSS Collaborative Whiteboard Canvas",
+  "description": "OSS Collaborative Whiteboard Canvas wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+  "category": "collaboration",
+  "runtime": "static-web",
+  "owner": "org:ce-net",
+  "catalog_path": "/api/trana/catalog",
+  "market_listing_path": "/.cell/market-listing.json",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "vertical": null,
+  "embed_supported": true,
+  "languages": [
+    "en"
+  ],
+  "required_cap": "net.scale:app:canvas-oss",
+  "visibility": "PublicOpenSource",
+  "passkey_approval_uri": "ce://approve",
+  "generated_at": "2026-12-30T00:16:51Z"
+}

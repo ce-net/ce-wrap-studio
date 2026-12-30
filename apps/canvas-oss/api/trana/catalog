@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "provider_id": "cap:canvas-oss",
+  "ce_uri": "ce://canvas-oss",
+  "kind": "collaboration",
+  "title": "OSS Collaborative Whiteboard Canvas",
+  "items": [
+    {
+      "id": "canvas-oss:main",
+      "title": "OSS Collaborative Whiteboard Canvas",
+      "summary": "OSS Collaborative Whiteboard Canvas wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+      "ce_uri": "ce://canvas-oss",
+      "category": "collaboration",
+      "runtime": "static-web",
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "PublicOpenSource",
+      "required_cap": "net.scale:app:canvas-oss"
+    }
+  ]
+}

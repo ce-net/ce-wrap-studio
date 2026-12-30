@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "provider_id": "cap:t3-code",
+  "ce_uri": "ce://t3-code",
+  "kind": "developer-tools",
+  "title": "T3 Code Capability Hub & Mesh Launcher",
+  "items": [
+    {
+      "id": "t3-code:main",
+      "title": "T3 Code Capability Hub & Mesh Launcher",
+      "summary": "T3 Code Capability Hub & Mesh Launcher wrapped as a sovereign CE-SCOPE-20 .cell/ capability (t3-code).",
+      "ce_uri": "ce://t3-code",
+      "category": "developer-tools",
+      "runtime": "t3-code",
+      "price_minor": 0,
+      "currency": "USD",
+      "visibility": "OrgInternal",
+      "required_cap": "net.scale:app:t3-code"
+    }
+  ]
+}

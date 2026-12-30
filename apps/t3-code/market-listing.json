@@ -1,0 +1,41 @@
+{
+  "schema": "ce.market.listing@1",
+  "service_name": "t3-code",
+  "title": "T3 Code Capability Hub & Mesh Launcher",
+  "description": "T3 Code Capability Hub & Mesh Launcher wrapped as a sovereign CE-SCOPE-20 .cell/ capability (t3-code).",
+  "kind": "Capability",
+  "category": "developer-tools",
+  "seller": "org:ce-net",
+  "ce_uri": "ce://t3-code",
+  "catalog_uri": "ce://t3-code/api/trana/catalog",
+  "manifest_uri": "ce://t3-code/.well-known/ce-capability.json",
+  "market_uri": "ce://market",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "vertical": null,
+  "trana_uri": "ce://trana",
+  "approval_uri": "ce://approve",
+  "visibility": "OrgInternal",
+  "price_minor": 0,
+  "currency": "USD",
+  "unit": "license",
+  "rights": [
+    "Read",
+    "Run"
+  ],
+  "required_cap": "net.scale:app:t3-code",
+  "escrow_owner_sig_required": true,
+  "passkey_locks": [
+    "Pay",
+    "SignLegal",
+    "PermanentDelete",
+    "ExternalSend"
+  ],
+  "bundle_sha256": "d8de979b6312f97ab1540b7ccdc0e98032df113ec18fe2c5db189eecf158f6d4",
+  "agent_publish_prompt": "Wrap and publish ce://t3-code (T3 Code Capability Hub & Mesh Launcher) directly to the single shared ce://market backend with CE-SCOPE-20 fail-closed verification and escrow locked to ce://approve.",
+  "publish_commands": [
+    "ce-market-plug publish t3-code --seller org:ce-net --dry-run",
+    "ce-market-cli catalog-publish t3-code \"T3 Code Capability Hub & Mesh Launcher\" org:ce-net Capability ce://t3-code --visibility OrgInternal"
+  ],
+  "generated_at": "2026-12-30T00:16:51Z"
+}

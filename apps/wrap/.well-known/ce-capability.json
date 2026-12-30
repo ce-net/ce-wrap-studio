@@ -1,0 +1,25 @@
+{
+  "schema": "ce.capability.manifest@1",
+  "protocol": "TRANA-CAP-CONTENT-1.0",
+  "kind": "trana.content.provider@1",
+  "provider_id": "cap:wrap",
+  "ce_uri": "ce://wrap",
+  "title": "CE-Net Wrap Anything Studio",
+  "description": "CE-Net Wrap Anything Studio wrapped as a sovereign CE-SCOPE-20 .cell/ capability (static-web).",
+  "category": "developer-tools",
+  "runtime": "static-web",
+  "owner": "org:ce-net",
+  "catalog_path": "/api/trana/catalog",
+  "market_listing_path": "/.cell/market-listing.json",
+  "market_backend": "ce://market",
+  "single_shared_market_backend": true,
+  "vertical": null,
+  "embed_supported": true,
+  "languages": [
+    "en"
+  ],
+  "required_cap": "net.scale:app:wrap",
+  "visibility": "PublicOpenSource",
+  "passkey_approval_uri": "ce://approve",
+  "generated_at": "2026-12-30T00:16:51Z"
+}

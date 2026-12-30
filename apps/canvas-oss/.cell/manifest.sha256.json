@@ -1,0 +1,18 @@
+{
+  "schema": "ce.cell.manifest@1",
+  "slug": "canvas-oss",
+  "ce_uri": "ce://canvas-oss",
+  "algorithm": "sha256",
+  "bundle_sha256": "c9fdba01d32a8cec0e52c8f7fcb43511bb485e56c42d99bd1843577636589517",
+  "files": {
+    ".cell/dna.json": "68aead53a955280c508e54dba524d9876debb1e489323232c087a605a3b49023",
+    ".cell/market-listing.json": "3d1adcbcf2e8cf7f9cde19705209b8f8a1307b61dca675886c2e575de9eca4c7",
+    ".cell/policy.json": "182b61095c122877d6f159478ca88909b16cd3a3916c1de266900f4ae7b5429c",
+    ".well-known/ce-capability.json": "d359a8230ce171f1eac6a5d0e04792d4647e6218fde769720c42d1b27ae3048c",
+    "api/trana/catalog": "1654148b194dec6de0ce0b7a9c1c5dacce919a2e990ca968f4046cd8a5bf3c58",
+    "api/trana/catalog.json": "1654148b194dec6de0ce0b7a9c1c5dacce919a2e990ca968f4046cd8a5bf3c58",
+    "index.html": "1c277aa31dc5a90446638f148559e7ad9ed3d8241fb408485187de4893ff098a",
+    "market-listing.json": "3d1adcbcf2e8cf7f9cde19705209b8f8a1307b61dca675886c2e575de9eca4c7"
+  },
+  "generated_at": "2026-12-30T00:16:51Z"
+}

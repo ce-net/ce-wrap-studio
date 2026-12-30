@@ -1,0 +1,29 @@
+# OS & Editor artifacts
+.DS_Store
+._*
+*.swp
+*.swo
+*~
+
+# Runtime, build & cache directories
+__pycache__/
+*.pyc
+*.pyo
+node_modules/
+target/
+build/
+dist/
+bin/*.bin
+*.log
+*.tmp
+
+# Secrets & local credentials
+.env
+.env.*
+*.pem
+*.key
+*.token
+bin/ce-wrap-cap
+
+# Pending port from Python/shell to Pure Blood/Rust (enforced by src-commit script gate)
+bin/ce-wrap-cap
